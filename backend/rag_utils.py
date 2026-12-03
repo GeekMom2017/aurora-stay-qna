@@ -27,6 +27,7 @@ def generate(query, retrieved_chunks,model) -> str:
       say what staff need to verify. If the evidence is insufficient or
       conflicting, explain the gap and recommend a manual policy lookup.
     - Name the supporting policy document when the source is provided.
+    - IMPORTANT TABLE RULE: If you see a raw table row for a property (e.g., starts with ASH-), the standard columns are: Property Name, Check-in/out times, Parking rules/fees, Pet fees/limits, and Breakfast inclusions/fees. Use this structure to interpret the values.
     """
 
     prompt = f"""
