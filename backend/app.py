@@ -79,17 +79,37 @@ def relevant_chunks():
     """
 
     # Get JSON data from request body
-    data = request.get_json()
+    #data = request.get_json()
 
     # Extract parameters
-    query = data["query"]
-    k = data.get("k", 2)
+    #query = data["query"]
+    #k = data.get("k", 2)
 
     # Retrieve relevant chunks
+    #chunks = retrieve(
+        #query=query,
+        #k=k,
+        #vectorstore=vectorstore
+    #)
+
+    #PROPER ERROR HANDLING
+    # Read the request body and validate the question.
+    data = request.get_json(silent=True)
+    query = data.get("query") if isinstance(data, dict) else None
+
+    if not isinstance(query, str) or not query.strip():
+        return jsonify({"error": "Provide a non-empty 'query' in the JSON body."}), 400
+
+    query = query.strip()
+
+    # Use two chunks by default. Streamlit sends its selected value.
+    k = data.get("k", 2)
+
+    # Retrieve the requested number of chunks.
     chunks = retrieve(
         query=query,
         k=k,
-        vectorstore=vectorstore
+        vectorstore=vectorstore,
     )
 
     # Return the retrieved chunks
@@ -124,10 +144,29 @@ def answer_with_relevant_chunks():
     """
 
     # Get JSON data from request body
-    data = request.get_json()
+    #data = request.get_json()
 
     # Extract parameters
-    query = data["query"]
+    #query = data["query"]
+    #k = data.get("k", 2)
+    #model_name = data.get("model_name", "gpt-4o-mini")
+    #temperature = data.get("temperature", 0.0)
+    #top_p = data.get("top_p", 1.0)
+    #max_tokens = data.get("max_tokens", 512)
+
+    #PROPER ERROR HANDLING
+    # Read the request and validate the question.
+    data = request.get_json(silent=True)
+    query = data.get("query") if isinstance(data, dict) else None
+
+    if not isinstance(query, str) or not query.strip():
+        return jsonify({
+            "error": "Provide a non-empty 'query' in the JSON body."
+        }), 400
+
+    query = query.strip()
+
+    # Read optional model and retrieval settings.
     k = data.get("k", 2)
     model_name = data.get("model_name", "gpt-4o-mini")
     temperature = data.get("temperature", 0.0)
@@ -181,10 +220,29 @@ def answer():
     """
 
     # Get JSON data from request body
-    data = request.get_json()
+    #data = request.get_json()
 
     # Extract parameters
-    query = data["query"]
+    #query = data["query"]
+    #k = data.get("k", 2)
+    #model_name = data.get("model_name", "gpt-4o-mini")
+    #temperature = data.get("temperature", 0.0)
+    #top_p = data.get("top_p", 1.0)
+    #max_tokens = data.get("max_tokens", 512)
+
+    #PROPER ERROR HANDLING
+    # Read the JSON request and check that it contains a question.
+    data = request.get_json(silent=True)
+    query = data.get("query") if isinstance(data, dict) else None
+
+    if not isinstance(query, str) or not query.strip():
+        return jsonify({
+            "error": "Provide a non-empty 'query' in the JSON body."
+        }), 400
+
+    query = query.strip()
+
+    # Read optional settings, using the existing defaults when omitted.
     k = data.get("k", 2)
     model_name = data.get("model_name", "gpt-4o-mini")
     temperature = data.get("temperature", 0.0)
